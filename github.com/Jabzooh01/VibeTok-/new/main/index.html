@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeTok - Worldwide 18+</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:#000;color:#fff;font-family:sans-serif}
+.top{position:fixed;top:0;width:100%;display:flex;justify-content:center;gap:20px;padding:12px;background:rgba(0,0,0,.7);z-index:10}
+.top b{cursor:pointer}.top b.active{border-bottom:2px solid #fe2c55}
+.feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}.video{height:100vh;scroll-snap-align:start;position:relative;display:flex;align-items:center;justify-content:center;background:#111}
+.video img{width:100%;height:100%;object-fit:cover}
+.vinfo{position:absolute;bottom:90px;left:12px;text-align:left}.actions{position:absolute;right:10px;bottom:100px;display:flex;flex-direction:column;gap:18px;align-items:center}
+.act{width:50px;height:50px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer}.act.liked{background:#fe2c55}
+.bottom{position:fixed;bottom:0;width:100%;background:#000;display:flex;justify-content:space-around;padding:10px 0 14px;border-top:1px solid #222;z-index:10}
+.bottom div{text-align:center;font-size:11px;cursor:pointer}.bottom span{font-size:22px;display:block}
+.card{background:#111;padding:20px;border-radius:15px;max-width:420px;margin:80px auto;text-align:center}
+input{width:92%;padding:12px;margin:8px;border-radius:10px;border:none}
+button{background:#fe2c55;color:#fff;padding:12px;border:none;border-radius:10px;font-weight:bold;width:95%;cursor:pointer;margin:5px}
+.hidden{display:none}.modal{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.premiumBox{background:#1a1a1a;padding:22px;border-radius:20px;width:100%;max-width:380px;text-align:center;border:2px solid gold}
+.plan{border:2px solid #333;padding:14px;border-radius:12px;margin:10px 0;cursor:pointer}.plan.sel{border-color:#fe2c55;background:#2a0a12}
+.commentBox{position:fixed;bottom:0;left:0;right:0;background:#111;z-index:60;padding:12px;max-height:60vh;overflow:auto}
+</style></head><body>
+<div id="ageGate"><div class="card"><h1>🔥 VibeTok 🌍</h1><p>Worldwide • 18+ Only</p><br><h2>🔞 You must be 18+</h2><input type="date" id="dob"><br><label><input type="checkbox" id="confirm18" style="width:auto"> I am 18+</label><br><button onclick="checkAge()">Continue</button><p id="ageMsg"></p></div></div>
+<div id="authBox" class="hidden"><div class="card"><h2>Sign Up / Login</h2><input id="email" placeholder="Email"><input id="password" type="password" placeholder="Password"><button onclick="signUp()">Sign Up</button><button onclick="signIn()" style="background:#25F4EE;color:#000">Login</button><p id="authMsg"></p><button onclick="showPremium()" style="background:gold;color:#000">💎 Go Premium</button></div></div>
+<div id="app" class="hidden"><div class="top"><b id="tabFollowing" onclick="switchTab('following')">Following</b><b id="tabForYou" class="active" onclick="switchTab('foryou')">For You</b><b onclick="showPremium()" style="color:gold">💎 Premium</b></div><div class="feed" id="feed"></div><div class="bottom"><div onclick="goHome()"><span>🏠</span>Home</div><div onclick="showDiscover()"><span>🔍</span>Discover</div><div onclick="openUpload()"><span style="background:#fff;color:#000;border-radius:10px;padding:2px 10px;font-size:24px!important">+</span></div><div onclick="showInbox()"><span>💬</span>Inbox</div><div onclick="showProfile()"><span>👤</span>Me</div></div></div>
+<div id="premiumModal" class="modal hidden"><div class="premiumBox"><h2>💎 VibeTok Premium</h2><p>No Ads • HD Uploads • Verified Badge</p><div class="plan sel" id="planMonthly" onclick="selectPlan('monthly')"><h3>$8.99 / month</h3><p>Billed monthly • Cancel anytime</p></div><div class="plan" id="planYearly" onclick="selectPlan('yearly')"><h3>$79.99 / year</h3><p>Save $27.89! • $6.66/month • Best Value 🔥</p></div><button onclick="buyPremium()" style="background:gold;color:#000">Subscribe Now</button><button onclick="closePremium()" style="background:#333">Close</button><p id="premMsg"></p></div></div>
+<div id="commentModal" class="commentBox hidden"><h3>💬 Comments <span onclick="closeComments()" style="float:right;cursor:pointer">✕</span></h3><div id="commentList"></div><input id="commentInput" placeholder="Add comment..."><button onclick="addComment()">Post Comment</button></div>
+<div id="uploadModal" class="modal hidden"><div class="premiumBox"><h3>📤 Upload Vibe</h3><input id="uploadTitle" placeholder="Title"><input id="uploadImg" placeholder="Image URL"><button onclick="doUpload()">Upload</button><button onclick="closeUpload()" style="background:#333">Cancel</button></div></div>
+<div id="pageModal" class="modal hidden"><div class="premiumBox"><h3 id="pageTitle">Discover</h3><div id="pageContent"></div><button onclick="closePage()" style="background:#333">Back</button></div></div>
+<script>
+const supabaseUrl="https://hvnobsizbevfthqbatwe.supabase.co";const supabaseKey="sb_publishable_v2EOiURbn5-1U9AUH9DIkg_W1cbfxFm";const supabase=window.supabase.createClient(supabaseUrl,supabaseKey);
+let selectedPlan='monthly',currentVideo=0,userEmail=localStorage.getItem('vibetok_user')||'Guest';
+let videos=[{id:1,user:"@Lerato_ZA",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600",title:"Amapiano vibes 🔥",likes:12400,comments:["🔥🔥"],followed:false},{id:2,user:"@Thabo_SA",img:"https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600",title:"Night drive 🌃",likes:8900,comments:["Clean!"],followed:false},{id:3,user:"@Ayesha_World",img:"https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=600",title:"Worldwide party! 🌍",likes:23400,comments:["Worldwide!"],followed:false}];
+function checkAge(){const dob=new Date(document.getElementById('dob').value);const c=document.getElementById('confirm18').checked;if(!dob||!c){document.getElementById('ageMsg').innerText="Enter DOB + tick box";return}const age=Math.floor((new Date()-dob)/(365.25*24*60*60*1000));if(age<18){document.getElementById('ageMsg').innerText="❌ Must be 18+";return}document.getElementById('ageGate').classList.add('hidden');document.getElementById('authBox').classList.remove('hidden')}
+async function signUp(){const e=document.getElementById('email').value,p=document.getElementById('password').value;const {error}=await supabase.auth.signUp({email:e,password:p});document.getElementById('authMsg').innerText=error?error.message:"✅ Check email! Then Login"}
+async function signIn(){const e=document.getElementById('email').value,p=document.getElementById('password').value;const {error}=await supabase.auth.signInWithPassword({email:e,password:p});if(error){document.getElementById('authMsg').innerText=error.message;return}localStorage.setItem('vibetok_user',e);userEmail=e;enterApp()}
+function enterApp(){document.getElementById('authBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');renderFeed()}
+function renderFeed(){const f=document.getElementById('feed');f.innerHTML='';videos.forEach((v,i)=>{f.innerHTML+=`<div class="video"><img src="${v.img}"><div class="vinfo"><h3>${v.user}</h3><p>${v.title}</p><button onclick="toggleFollow(${i})" style="width:auto;padding:6px 12px;margin-top:6px">${v.followed?'Following ✓':'Follow +'}</button></div><div class="actions"><div onclick="likeVideo(${i})"><div class="act ${v.liked?'liked':''}">❤️</div><small>${v.likes.toLocaleString()}</small></div><div onclick="openComments(${i})"><div class="act">💬</div><small>${v.comments.length}</small></div><div onclick="shareVideo(${i})"><div class="act">↗️</div><small>Share</small></div></div></div>`})}
+function likeVideo(i){videos[i].liked=!videos[i].liked;videos[i].likes+=videos[i].liked?1:-1;renderFeed()}
+function toggleFollow(i){videos[i].followed=!videos[i].followed;renderFeed()}
+function shareVideo(i){navigator.clipboard.writeText('https://vibetok.app/video/'+videos[i].id);alert('🔗 Link copied!')}
+function openComments(i){currentVideo=i;document.getElementById('commentModal').classList.remove('hidden');renderComments()}
+function renderComments(){document.getElementById('commentList').innerHTML=videos[currentVideo].comments.map(c=>`<p style="text-align:left;background:#222;padding:8px;border-radius:8px;margin:5px">👤 ${c}</p>`).join('')||'<p>No comments</p>'}
+function addComment(){const t=document.getElementById('commentInput').value;if(!t)return;videos[currentVideo].comments.push(t);document.getElementById('commentInput').value='';renderComments()}
+function closeComments(){document.getElementById('commentModal').classList.add('hidden')}
+function switchTab(t){document.getElementById('tabForYou').classList.toggle('active',t=='foryou');document.getElementById('tabFollowing').classList.toggle('active',t=='following');renderFeed()}
+function goHome(){closePage();renderFeed()}
+function showDiscover(){document.getElementById('pageModal').classList.remove('hidden');document.getElementById('pageTitle').innerText='🔍 Discover Worldwide';document.getElementById('pageContent').innerHTML='<p>#Amapiano 🔥 2.1M</p><p>#VibeTok 🌍 5.4M</p><p>#Dance 💃 1.2M</p>'}
+function showInbox(){document.getElementById('pageModal').classList.remove('hidden');document.getElementById('pageTitle').innerText='💬 Inbox';document.getElementById('pageContent').innerHTML='<p>👤 @Lerato_ZA: Love your vibe! 🔥</p>'}
+function showProfile(){document.getElementById('pageModal').classList.remove('hidden');let prem=localStorage.getItem('vibetok_premium');document.getElementById('pageTitle').innerText='👤 My Profile';document.getElementById('pageContent').innerHTML=`<p>${userEmail}</p><p>${prem?'💎 PREMIUM '+prem:'Free Plan'}</p><button onclick="showPremium()">Upgrade 💎</button><button onclick="logout()">Logout</button>`}
+function closePage(){document.getElementById('pageModal').classList.add('hidden')}
+function openUpload(){document.getElementById('uploadModal').classList.remove('hidden')}
+function closeUpload(){document.getElementById('uploadModal').classList.add('hidden')}
+function doUpload(){const t=document.getElementById('uploadTitle').value||'My Vibe 🔥';const img=document.getElementById('uploadImg').value||'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600';videos.unshift({id:Date.now(),user:'@'+(userEmail.split('@')[0]||'Me'),img,title:t,likes:0,comments:[],followed:false});closeUpload();renderFeed();alert('✅ Uploaded!')}
+function showPremium(){document.getElementById('premiumModal').classList.remove('hidden')}
+function closePremium(){document.getElementById('premiumModal').classList.add('hidden')}
+function selectPlan(p){selectedPlan=p;document.getElementById('planMonthly').classList.toggle('sel',p=='monthly');document.getElementById('planYearly').classList.toggle('sel',p=='yearly')}
+function buyPremium(){let price=selectedPlan=='monthly'?'$8.99/month':'$79.99/year';localStorage.setItem('vibetok_premium',price);document.getElementById('premMsg').innerText='✅ PREMIUM! '+price;setTimeout(()=>{closePremium();alert('🎉 Welcome to Premium! '+price)},800)}
+async function logout(){await supabase.auth.signOut();localStorage.removeItem('vibetok_user');location.reload()}
+if(localStorage.getItem('vibetok_user')){document.getElementById('ageGate').classList.add('hidden');document.getElementById('authBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');enterApp()}
+</script></body></html>

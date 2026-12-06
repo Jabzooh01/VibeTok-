@@ -2,32 +2,74 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>VibeTok</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#000;color:#fff;min-height:100vh}
-.header{display:flex;justify-content:space-between;align-items:center;padding:15px 20px;border-bottom:1px solid #222}
-.logo{font-size:28px;font-weight:900;cursor:pointer}
-.logo span{color:#fe2c55}
-.btn{padding:10px 18px;border-radius:8px;border:none;font-weight:700;cursor:pointer}
-.btn-pink{background:#fe2c55;color:#fff}
-.btn-white{background:#fff;color:#000}
+body{background:#000;color:#fff;overflow-x:hidden}
+.header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #222;background:#000;position:sticky;top:0;z-index:20}
+.logo{font-size:26px;font-weight:900}.logo span{color:#fe2c55}
+.btn{padding:9px 16px;border-radius:8px;border:none;font-weight:700;cursor:pointer;font-size:14px}
+.btn-pink{background:#fe2c55;color:#fff}.btn-white{background:#fff;color:#000}
 .center{max-width:480px;margin:30px auto;padding:20px;text-align:center}
 .card{background:#111;border:1px solid #222;border-radius:16px;padding:25px}
-.card h2{font-size:26px;margin-bottom:10px}
-.card p{color:#aaa;font-size:14px;margin-bottom:20px;line-height:1.5}
+.card h2{font-size:26px;margin-bottom:10px}.card p{color:#aaa;font-size:14px;margin-bottom:20px;line-height:1.5}
 label{display:block;text-align:left;font-size:13px;margin:12px 0 5px;color:#ccc}
 input{width:100%;padding:13px;border-radius:10px;border:1px solid #333;background:#000;color:#fff;font-size:16px}
 .check{display:flex;gap:10px;align-items:flex-start;text-align:left;margin:18px 0;font-size:13px;color:#ccc;line-height:1.4}
 .check input{width:20px;height:20px;flex-shrink:0;margin-top:2px}
 .continue{width:100%;padding:15px;border:none;border-radius:10px;background:#fe2c55;color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin-top:5px}
 .note{font-size:11px;color:#666;margin-top:15px;line-height:1.5}
-.feed{display:none;max-width:480px;margin:0 auto;padding:20px;text-align:center}
-.video-box{background:#111;border-radius:16px;height:500px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:15px;padding:20px}
+
+/* TIKTOK APP - LIKE PHOTO */
+.tiktok{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:50;flex-direction:column}
+.topbar{position:absolute;top:0;left:0;width:100%;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(to bottom,rgba(0,0,0,0.7),transparent)}
+.top-left{display:flex;align-items:center;gap:14px}
+.live-icon{font-size:22px;border:1px solid #fff;border-radius:8px;padding:2px 4px;line-height:1}
+.top-tabs{display:flex;gap:14px;font-size:17px;font-weight:700}
+.top-tabs span{opacity:0.7;cursor:pointer;position:relative;padding-bottom:3px}
+.top-tabs span.active{opacity:1;border-bottom:3px solid #fff}
+.badge{position:absolute;top:-8px;right:-10px;background:#fe2c55;color:#fff;font-size:10px;padding:1px 5px;border-radius:10px}
+.dot{position:absolute;top:2px;right:-6px;width:7px;height:7px;background:#fe2c55;border-radius:50%}
+.search-icon{font-size:22px;cursor:pointer}
+.feed-scroll{flex:1;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+.feed-scroll::-webkit-scrollbar{display:none}
+.tk-video{position:relative;height:100%;width:100%;scroll-snap-align:start;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tk-video video{width:100%;height:100%;object-fit:cover}
+/* RIGHT SIDE - EXACT LIKE PHOTO */
+.side{position:absolute;right:10px;bottom:145px;display:flex;flex-direction:column;gap:18px;align-items:center;z-index:4}
+.avatar-wrap{position:relative;width:52px;height:52px;margin-bottom:2px}
+.avatar{width:52px;height:52px;border-radius:50%;border:2px solid #fff;object-fit:cover;display:block}
+.add-btn{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:#fe2c55;color:#fff;border:2px solid #fff;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;line-height:1}
+.add-btn.followed{background:#fff;color:#fe2c55;font-size:12px}
+.side-item{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.side-circle{width:48px;height:48px;font-size:24px;display:flex;align-items:center;justify-content:center}
+.side-item small{font-size:12px;font-weight:600}
+.side-item.liked .side-circle{color:#fe2c55}
+.disc{width:44px;height:44px;border-radius:50%;border:6px solid #333;overflow:hidden;animation:spin 4s linear infinite;margin-top:4px}
+.disc img{width:100%;height:100%;object-fit:cover}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+/* BOTTOM CAPTION + SEARCH */
+.bottom-info{position:absolute;bottom:78px;left:12px;right:70px;z-index:3}
+.bottom-info .caption{font-size:20px;line-height:1.35;font-weight:500;text-shadow:0 1px 5px #000}
+.bottom-info .user{margin-top:12px;font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center}
+.bottom-info .user img{width:22px;height:22px;border-radius:50%}
+.search-pill{position:absolute;bottom:78px;left:12px;right:12px;z-index:3;display:none}
+.search-pill-inner{background:rgba(30,30,30,0.9);border-radius:20px;padding:9px 12px;display:flex;gap:8px;align-items:center;font-size:13px;color:#ddd}
+/* BOTTOM NAV */
+.bottom-nav{position:absolute;bottom:0;left:0;width:100%;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:8px 0 12px;z-index:6}
+.bottom-nav div{text-align:center;font-size:11px;color:#888;cursor:pointer;position:relative}
+.bottom-nav div.active{color:#fff}
+.nav-plus{width:48px;height:30px;background:#fff;border-radius:8px;color:#000;font-size:22px;font-weight:900;line-height:30px;position:relative;overflow:hidden}
+.nav-plus::before{content:'';position:absolute;left:0;top:0;width:50%;height:100%;background:#25f4ee;z-index:-1}
+.nav-plus::after{content:'';position:absolute;right:0;top:0;width:50%;height:100%;background:#fe2c55;z-index:-1}
+.red-dot{position:absolute;top:0;right:18px;width:8px;height:8px;background:#fe2c55;border-radius:50%}
+/* DISCOVER ONLY SEARCH */
+.discover-page{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:60;flex-direction:column;padding:15px}
+.search-bar{display:flex;gap:10px;align-items:center;background:#1a1a1a;border-radius:20px;padding:12px 15px;margin-top:10px}
+.search-bar input{background:none;border:none;outline:none;color:#fff;font-size:16px;width:100%;padding:0}
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);justify-content:center;align-items:center;padding:20px;z-index:99}
 .modal-card{background:#111;border:1px solid #333;border-radius:16px;padding:25px;width:100%;max-width:400px;text-align:center}
-.modal-card h3{font-size:22px;margin-bottom:15px}
 .close{margin-top:15px;background:none;border:none;color:#aaa;cursor:pointer}
 </style>
 </head>
@@ -45,98 +87,189 @@ input{width:100%;padding:13px;border-radius:10px;border:1px solid #333;backgroun
 <div class="card">
 <h2>Welcome to VibeTok</h2>
 <p>South Africa's home for short videos, creators & vibes.<br>Verify your age to continue.</p>
-<label>Date of Birth</label>
-<input id="dob" type="date" value="1991-12-24">
-<label>Phone Number</label>
-<input id="phone" type="tel" placeholder="e.g. 083 400 1780" value="0834001780">
+<label>Date of Birth</label><input id="dob" type="date" value="1991-12-24">
+<label>Phone Number</label><input id="phone" type="tel" placeholder="e.g. 083 400 1780" value="0834001780">
 <div class="check"><input id="agree" type="checkbox" checked><span>I am 18 years or older and I agree to the Terms of Service and Privacy Policy.</span></div>
 <button class="continue" onclick="goIn()">Continue</button>
 <p class="note">Your information is private and secure. By continuing you confirm you are 18+.</p>
 </div>
 </div>
 
-<div id="feed" class="feed">
-<h2 style="margin-bottom:20px">🔥 For You</h2>
-<div class="video-box">
-<div style="font-size:60px">🎬</div>
-<h3>Welcome to VibeTok!</h3>
-<p id="welcomeText">Age verified ✅<br>Your feed is ready.</p>
-<button class="btn btn-pink" style="margin-top:10px" onclick="alert('VibeTok is live! 🎉')">Start Watching</button>
+<!-- APP LIKE PHOTO -->
+<div id="tiktok" class="tiktok">
+<div class="topbar">
+<div class="top-left">
+<div class="live-icon">📺</div>
+<div class="top-tabs">
+<span onclick="switchTab(this)">Following<span class="dot"></span></span>
+<span onclick="switchTab(this)">Friends<span class="badge">99</span></span>
+<span class="active" onclick="switchTab(this)">For You</span>
 </div>
-<p style="margin-top:20px;color:#888;font-size:13px">VibeTok • Made in SA 🇿🇦</p>
 </div>
-
-<!-- LOGIN MODAL -->
-<div id="loginModal" class="modal">
-<div class="modal-card">
-<h3>Log in to VibeTok</h3>
-<label>Phone Number</label>
-<input id="loginPhone" type="tel" placeholder="083 400 1780">
-<label>Password</label>
-<input id="loginPass" type="password" placeholder="Your password">
-<button class="continue" onclick="doLogin()">Log in</button>
-<button class="close" onclick="closeModal()">Cancel</button>
-</div>
+<div class="search-icon" onclick="openDiscover()">🔍</div>
 </div>
 
-<!-- SIGNUP MODAL -->
-<div id="signupModal" class="modal">
-<div class="modal-card">
-<h3>Create Account</h3>
-<label>Username</label>
-<input id="suName" type="text" placeholder="@username">
-<label>Phone Number</label>
-<input id="suPhone" type="tel" placeholder="083 400 1780">
-<label>Password</label>
-<input id="suPass" type="password" placeholder="Create password">
-<button class="continue" onclick="doSignup()">Sign Up</button>
-<button class="close" onclick="closeModal()">Cancel</button>
+<div class="feed-scroll" id="scroll">
+
+<!-- VIDEO 1 - LIKE PHOTO -->
+<div class="tk-video">
+<video src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" loop playsinline muted onclick="this.paused?this.play():this.pause()"></video>
+<div class="bottom-info">
+<div class="caption">I was live at princess magogo stadium enjoying my president</div>
+<div class="user"><img src="https://i.pravatar.cc/100?img=12"> SHELDON00</div>
+</div>
+<div class="side">
+<div class="avatar-wrap"><img class="avatar" src="https://i.pravatar.cc/100?img=12"><div class="add-btn" onclick="follow(this)">+</div></div>
+<div class="side-item" onclick="toggleLike(this)"><div class="side-circle">🤍</div><small>1.7K</small></div>
+<div class="side-item" onclick="alert('💬 109 comments\n\n🔥🔥🔥 Love this!\n❤️ Best video!')"><div class="side-circle">💬</div><small>109</small></div>
+<div class="side-item" onclick="toggleSave(this)"><div class="side-circle">🔖</div><small>124</small></div>
+<div class="side-item" onclick="alert('Link copied! Share!')"><div class="side-circle">↗️</div><small>67</small></div>
+<div class="disc"><img src="https://i.pravatar.cc/100?img=12"></div>
+</div>
+<div class="search-pill" style="display:flex"><div class="search-pill-inner" onclick="openDiscover()">🔍 Search · princess magogo stadium news <span style="margin-left:auto">›</span></div></div>
+</div>
+
+<!-- VIDEO 2 -->
+<div class="tk-video">
+<video src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" loop playsinline muted onclick="this.paused?this.play():this.pause()"></video>
+<div class="bottom-info">
+<div class="caption">Amapiano vibes all day at the stadium 🎹🔥 #Amapiano #Mzansi</div>
+<div class="user"><img src="https://i.pravatar.cc/100?img=32"> @amapiano_vibes</div>
+</div>
+<div class="side">
+<div class="avatar-wrap"><img class="avatar" src="https://i.pravatar.cc/100?img=32"><div class="add-btn" onclick="follow(this)">+</div></div>
+<div class="side-item" onclick="toggleLike(this)"><div class="side-circle">🤍</div><small>8.9K</small></div>
+<div class="side-item" onclick="alert('💬 432 comments')"><div class="side-circle">💬</div><small>432</small></div>
+<div class="side-item" onclick="toggleSave(this)"><div class="side-circle">🔖</div><small>210</small></div>
+<div class="side-item" onclick="alert('Link copied!')"><div class="side-circle">↗️</div><small>98</small></div>
+<div class="disc"><img src="https://i.pravatar.cc/100?img=32"></div>
 </div>
 </div>
+
+<!-- VIDEO 3 -->
+<div class="tk-video">
+<video src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4" loop playsinline muted onclick="this.paused?this.play():this.pause()"></video>
+<div class="bottom-info">
+<div class="caption">When bae says "we need to talk" 😂 #Funny #SA</div>
+<div class="user"><img src="https://i.pravatar.cc/100?img=5"> @mzansi_comedy</div>
+</div>
+<div class="side">
+<div class="avatar-wrap"><img class="avatar" src="https://i.pravatar.cc/100?img=5"><div class="add-btn" onclick="follow(this)">+</div></div>
+<div class="side-item" onclick="toggleLike(this)"><div class="side-circle">🤍</div><small>21K</small></div>
+<div class="side-item" onclick="alert('💬 1.2K comments')"><div class="side-circle">💬</div><small>1.2K</small></div>
+<div class="side-item" onclick="toggleSave(this)"><div class="side-circle">🔖</div><small>540</small></div>
+<div class="side-item" onclick="alert('Link copied!')"><div class="side-circle">↗️</div><small>320</small></div>
+<div class="disc"><img src="https://i.pravatar.cc/100?img=5"></div>
+</div>
+</div>
+
+</div>
+<div class="bottom-nav">
+<div class="active">🏠<br>Home</div>
+<div onclick="openDiscover()">⊞<br>Explore</div>
+<div onclick="alert('Upload: Choose video from gallery (coming soon)')"><div class="nav-plus">+</div></div>
+<div onclick="alert('Inbox - 99 messages')"><span class="red-dot"></span>💬<br>Inbox</div>
+<div onclick="alert('Profile: @you')">👤<br>Me</div>
+</div>
+</div>
+
+<!-- DISCOVER = SEARCH BAR ONLY -->
+<div id="discover" class="discover-page">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Discover</b><span onclick="closeDiscover()" style="font-size:24px;cursor:pointer">✕</span></div>
+<div class="search-bar"><span>🔍</span><input id="searchInput" placeholder="Search · princess magogo stadium news" oninput="doSearch(this.value)"></div>
+<div id="searchResults" style="margin-top:20px;color:#aaa;font-size:14px;text-align:center">Type to search...<br><br>Try: princess magogo, amapiano, comedy</div>
+</div>
+
+<div id="loginModal" class="modal"><div class="modal-card"><h3>Log in to VibeTok</h3><label>Phone Number</label><input id="loginPhone" type="tel" placeholder="083 400 1780"><label>Password</label><input id="loginPass" type="password" placeholder="Your password"><button class="continue" onclick="doLogin()">Log in</button><button class="close" onclick="closeModal()">Cancel</button></div></div>
+<div id="signupModal" class="modal"><div class="modal-card"><h3>Create Account</h3><label>Username</label><input id="suName" type="text" placeholder="@username"><label>Phone Number</label><input id="suPhone" type="tel" placeholder="083 400 1780"><label>Password</label><input id="suPass" type="password" placeholder="Create password"><button class="continue" onclick="doSignup()">Sign Up</button><button class="close" onclick="closeModal()">Cancel</button></div></div>
 
 <script>
+function openTikTok(){
+  document.getElementById('gate').style.display='none';
+  document.querySelector('.header').style.display='none';
+  var tk=document.getElementById('tiktok'); tk.style.display='flex';
+  var first=tk.querySelector('video');
+  if(first){first.muted=false; first.play().catch(()=>{first.muted=true; first.play();});}
+  var scroll=document.getElementById('scroll');
+  scroll.addEventListener('scroll', function(){
+    var videos=tk.querySelectorAll('video');
+    videos.forEach(v=>{ var r=v.getBoundingClientRect(); if(r.top>=-100 && r.top<200){ v.play().catch(()=>{}); } else { v.pause(); } });
+  });
+}
 function goIn(){
-  var dob=document.getElementById('dob').value;
-  var phone=document.getElementById('phone').value;
-  var agree=document.getElementById('agree').checked;
+  var dob=document.getElementById('dob').value; var phone=document.getElementById('phone').value; var agree=document.getElementById('agree').checked;
   if(!dob){alert('Please pick your date of birth');return;}
   if(!phone||phone.replace(/\D/g,'').length<9){alert('Please enter your phone number');return;}
   if(!agree){alert('Please tick I am 18+');return;}
-  var birth=new Date(dob); var today=new Date();
-  var age=today.getFullYear()-birth.getFullYear();
+  var birth=new Date(dob); var today=new Date(); var age=today.getFullYear()-birth.getFullYear();
   if(today<new Date(today.getFullYear(),birth.getMonth(),birth.getDate())) age--;
   if(age<18){alert('You must be 18+');return;}
-  document.getElementById('gate').style.display='none';
-  document.getElementById('feed').style.display='block';
-  window.scrollTo(0,0);
+  openTikTok();
 }
-function openModal(which){
-  closeModal();
-  document.getElementById(which+'Modal').style.display='flex';
-}
-function closeModal(){
-  document.getElementById('loginModal').style.display='none';
-  document.getElementById('signupModal').style.display='none';
-}
-function doLogin(){
-  var p=document.getElementById('loginPhone').value;
-  var pw=document.getElementById('loginPass').value;
-  if(!p||!pw){alert('Please fill phone and password');return;}
-  closeModal();
-  document.getElementById('gate').style.display='none';
-  document.getElementById('feed').style.display='block';
-  document.getElementById('welcomeText').innerHTML='Welcome back! ✅<br>Logged in as '+p;
-}
-function doSignup(){
-  var n=document.getElementById('suName').value;
-  var p=document.getElementById('suPhone').value;
-  var pw=document.getElementById('suPass').value;
-  if(!n||!p||!pw){alert('Please fill all fields');return;}
-  closeModal();
-  document.getElementById('gate').style.display='none';
-  document.getElementById('feed').style.display='block';
-  document.getElementById('welcomeText').innerHTML='Welcome '+n+'! 🎉<br>Account created!';
-}
+function openModal(which){closeModal();document.getElementById(which+'Modal').style.display='flex';}
+function closeModal(){document.getElementById('loginModal').style.display='none';document.getElementById('signupModal').style.display='none';}
+function doLogin(){ var p=document.getElementById('loginPhone').value; var pw=document.getElementById('loginPass').value; if(!p||!pw){alert('Please fill phone and password');return;} closeModal(); openTikTok(); }
+function doSignup(){ var n=document.getElementById('suName').value; var p=document.getElementById('suPhone').value; var pw=document.getElementById('suPass').value; if(!n||!p||!pw){alert('Please fill all fields');return;} closeModal(); openTikTok(); }
+function switchTab(el){ document.querySelectorAll('.top-tabs span').forEach(s=>s.classList.remove('active')); el.classList.add('active'); }
+function toggleLike(el){ el.classList.toggle('liked'); var heart=el.querySelector('.side-circle'); heart.innerHTML=el.classList.contains('liked')?'❤️':'🤍'; }
+function toggleSave(el){ var b=el.querySelector('.side-circle'); b.innerHTML=b.innerHTML==='🔖'?'📌':'🔖'; }
+function follow(btn){ if(btn.classList.contains('followed')){btn.classList.remove('followed');btn.innerHTML='+';}else{btn.classList.add('followed');btn.innerHTML='✓';} }
+function openDiscover(){ document.getElementById('discover').style.display='flex'; document.getElementById('searchInput').focus(); }
+function closeDiscover(){ document.getElementById('discover').style.display='none'; }
+function doSearch(val){ var box=document.getElementById('searchResults'); if(!val){box.innerHTML='Type to search...<br><br>Try: princess magogo, amapiano, comedy';return;} box.innerHTML='🔍 Searching for "<b>'+val+'</b>"...<br><br>@'+val+'_sa<br>@'+val+'_vibes<br>#'+val; }
 </script>
 </body>
 </html>
+// Auto detect phone code
+document.getElementById('phoneNum')?.addEventListener('input',function(){let v=this.value.replace(/\D/g,'');if(v.startsWith('27')||v.startsWith('0'))changeCurrency('ZA');else if(v.startsWith('1'))changeCurrency('US');else if(v.startsWith('44'))changeCurrency('GB');else if(v.startsWith('234'))changeCurrency('NG');else if(v.startsWith('254'))changeCurrency('KE')});
+let selectedPlan='monthly',currentVideo=0,userEmail=localStorage.getItem('vibetok_user')||'Guest',liveCoins=0,liveViewers=1234,liveTimer=null,selectedPack=null,selectedGoal='views',selectedVideo=0;
+let videos=[{id:1,user:"@Lerato_ZA",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600",title:"Amapiano vibes 🔥",likes:12400,comments:["🔥🔥"],followed:false,isLive:true},{id:2,user:"@Thabo_SA",img:"https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600",title:"Night drive 🌃",likes:8900,comments:["Clean!"],followed:false},{id:3,user:"@Ayesha_World",img:"https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=600",title:"Worldwide party! 🌍",likes:23400,comments:["Worldwide!"],followed:false,isLive:true}];
+let orders=JSON.parse(localStorage.getItem('vibetok_orders')||'[]');
+if(!orders.length){orders=[{title:"My first video",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600",costUSD:1.49,views:"3.5K",likes:"82",date:"26/07/2024",status:"Completed"}];localStorage.setItem('vibetok_orders',JSON.stringify(orders))}
+// PRICES IN $ - BASE CURRENCY
+let packs=[{usd:2.86,views:"2.07K - 4.15K",likes:"2.07K - 4.15K",label:"Starter"},{usd:5.08,views:"3.68K - 7.36K",likes:"3.68K - 7.36K",label:"Popular ⭐"},{usd:8.86,views:"6.42K - 12.83K",likes:"6.42K - 12.83K",label:"Viral 🔥"},{usd:1.49,views:"3.5K",likes:"82",label:"Basic"}];
+function checkAge(){const dob=new Date(document.getElementById('dob').value);const c=document.getElementById('confirm18').checked;if(!dob||!c){document.getElementById('ageMsg').innerText="Enter DOB + tick box";return}const age=Math.floor((new Date()-dob)/(365.25*24*60*60*1000));if(age<18){document.getElementById('ageMsg').innerText="❌ Must be 18+";return}document.getElementById('ageGate').classList.add('hidden');document.getElementById('authBox').classList.remove('hidden')}
+async function signUp(){const e=document.getElementById('email').value,p=document.getElementById('password').value;const {error}=await supabase.auth.signUp({email:e,password:p});document.getElementById('authMsg').innerText=error?error.message:"✅ Check email! Then Login"}
+async function signIn(){const e=document.getElementById('email').value,p=document.getElementById('password').value;const {error}=await supabase.auth.signInWithPassword({email:e,password:p});if(error){document.getElementById('authMsg').innerText=error.message;return}localStorage.setItem('vibetok_user',e);userEmail=e;enterApp()}
+function enterApp(){document.getElementById('authBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');renderFeed();renderOrders();updateCurrencyUI();updatePremiumUI()}
+function renderFeed(){const f=document.getElementById('feed');f.innerHTML='';videos.forEach((v,i)=>{f.innerHTML+=`<div class="video"><img src="${v.img}"><div style="position:absolute;top:70px;left:12px">${v.isLive?'<span class="liveBadge">● LIVE</span>':''}</div><div class="vinfo"><h3>${v.user}</h3><p>${v.title}</p><button onclick="toggleFollow(${i})" style="width:auto;padding:6px 12px;margin-top:6px">${v.followed?'Following ✓':'Follow +'}</button>${v.isLive?`<br><button onclick="joinLive(${i})" style="width:auto;background:#fe2c55;margin-top:6px">🔴 Join LIVE</button>`:''}<br><button onclick="showPromote(${i})" style="width:auto;background:#fff;color:#000;margin-top:6px">📣 Promote</button></div><div class="actions"><div onclick="likeVideo(${i})"><div class="act ${v.liked?'liked':''}">❤️</div><small>${v.likes.toLocaleString()}</small></div><div onclick="openComments(${i})"><div class="act">💬</div><small>${v.comments.length}</small></div><div onclick="shareVideo(${i})"><div class="act">↗️</div><small>Share</small></div></div></div>`})}
+function likeVideo(i){videos[i].liked=!videos[i].liked;videos[i].likes+=videos[i].liked?1:-1;renderFeed()}
+function toggleFollow(i){videos[i].followed=!videos[i].followed;renderFeed()}
+function shareVideo(i){navigator.clipboard.writeText('https://vibetok.app/video/'+videos[i].id);alert('🔗 Link copied!')}
+function openComments(i){currentVideo=i;document.getElementById('commentModal').classList.remove('hidden');renderComments()}
+function renderComments(){document.getElementById('commentList').innerHTML=videos[currentVideo].comments.map(c=>`<p style="text-align:left;background:#222;padding:8px;border-radius:8px;margin:5px">👤 ${c}</p>`).join('')||'<p>No comments</p>'}
+function addComment(){const t=document.getElementById('commentInput').value;if(!t)return;videos[currentVideo].comments.push(t);document.getElementById('commentInput').value='';renderComments()}
+function closeComments(){document.getElementById('commentModal').classList.add('hidden')}
+function switchTab(t){document.getElementById('tabForYou').classList.toggle('active',t=='foryou');document.getElementById('tabFollowing').classList.toggle('active',t=='following');renderFeed()}
+function goHome(){document.getElementById('pageModal').style.display='none';renderFeed()}
+function showProfile(){document.getElementById('pageModal').style.display='flex';let prem=localStorage.getItem('vibetok_premium');document.getElementById('pageTitle').innerText='👤 My Profile';document.getElementById('pageContent').innerHTML=`<p>${userEmail}</p><p>Country: ${userCountry} - ${CURR.code} (${CURR.sym})</p><p>${prem?prem:'Free Plan'}</p><p>💰 Live Coins: ${liveCoins} ≈ ${fmt(liveCoins/100)}</p><button onclick="showGoLive()">🔴 GO LIVE</button><button onclick="showPromote()">📣 Promote</button><button onclick="showPremium()">Upgrade 💎</button><button onclick="logout()">Logout</button>`}
+function closePage(){document.getElementById('pageModal').style.display='none'}
+function openUpload(){document.getElementById('uploadModal').style.display='flex'}
+function closeUpload(){document.getElementById('uploadModal').style.display='none'}
+function doUpload(){const t=document.getElementById('uploadTitle').value||'My Vibe 🔥';const img=document.getElementById('uploadImg').value||'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600';videos.unshift({id:Date.now(),user:'@'+(userEmail.split('@')[0]||'Me'),img,title:t,likes:0,comments:[],followed:false});closeUpload();renderFeed();alert('✅ Uploaded!')}
+function showPremium(){document.getElementById('premiumModal').style.display='flex';updatePremiumUI()}
+function closePremium(){document.getElementById('premiumModal').style.display='none'}
+function selectPlan(p){selectedPlan=p;document.getElementById('planMonthly').classList.toggle('sel',p=='monthly');document.getElementById('planYearly').classList.toggle('sel',p=='yearly')}
+function updatePremiumUI(){let m=document.getElementById('premMonthly');if(m)m.innerText=fmt(8.99)+' / month';let y=document.getElementById('premYearly');if(y)y.innerText=fmt(79.99)+' / year';let l=document.getElementById('premCurrLabel');if(l)l.innerText=CURR.code+' ('+CURR.sym+')'}
+function buyPremium(){let usd=selectedPlan=='monthly'?8.99:79.99;let price=fmt(usd);localStorage.setItem('vibetok_premium',price);document.getElementById('premMsg').innerText='✅ PREMIUM! '+price;setTimeout(()=>{closePremium();alert('🎉 Welcome to Premium! '+price)},800)}
+async function logout(){await supabase.auth.signOut();localStorage.removeItem('vibetok_user');location.reload()}
+function showPromote(idx){if(idx!==undefined)selectedVideo=idx;document.getElementById('promoteModal').classList.remove('hidden');promoTab('dash');renderPacks();renderMyVideos();renderOrders();updateCurrencyUI()}
+function closePromote(){document.getElementById('promoteModal').classList.add('hidden')}
+function promoTab(t){document.getElementById('promoCreate').classList.toggle('hidden',t!='create');document.getElementById('promoDash').classList.toggle('hidden',t!='dash');document.getElementById('promoMine').classList.toggle('hidden',t!='mine');document.getElementById('tabCreate').classList.toggle('active',t=='create');document.getElementById('tabDash').classList.toggle('active',t=='dash');document.getElementById('tabMine').classList.toggle('active',t=='mine')}
+function renderMyVideos(){document.getElementById('myVideosList').innerHTML=videos.map((v,i)=>`<div onclick="selectedVideo=${i};renderPacks()" style="display:flex;gap:10px;align-items:center;background:#f5f5f5;padding:10px;border-radius:10px;margin:5px;cursor:pointer;border:${selectedVideo==i?'2px solid #fe2c55':'1px solid #eee'}"><img src="${v.img}" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div><b>${v.title}</b><p>${v.user}</p></div></div>`).join('')}
+function renderPacks(){document.getElementById('packs').innerHTML=packs.map((p,i)=>`<div onclick="selectedPack=${i};renderPacks()" style="border:${selectedPack==i?'2px solid #fe2c55':'1px solid #ddd'};border-radius:12px;padding:12px;margin:8px 0;cursor:pointer"><div style="display:flex;justify-content:space-between"><b>${p.label}</b><b>${fmt(p.usd)} <small style="color:#888">$${p.usd}</small></b></div><p>👁️ Video views: ${p.views}</p><p>❤️ Likes: ${p.likes}</p><p>👥 Followers: +${Math.floor(p.usd*10)}</p></div>`).join('');if(selectedPack!==null)document.getElementById('promoTotal').innerText='Total: '+fmt(packs[selectedPack].usd)+' ($'+packs[selectedPack].usd+')'}
+function setGoal(g){selectedGoal=g;document.getElementById('goalText').innerText='Goal: '+g}
+function payPromote(){if(selectedPack===null){alert('choose -pack first!');return}let p=packs[selectedPack];let v=videos[selectedVideo];let order={title:v.title,img:v.img,costUSD:p.usd,views:p.views,likes:p.likes,date:new Date().toLocaleDateString('en-GB'),status:'Completed'};orders.unshift(order);localStorage.setItem('vibetok_orders',JSON.stringify(orders));renderOrders();alert('🎉 PROMOTE SUCCESS! '+fmt(p.usd)+'  '+p.views);promoTab('dash')}
+function renderOrders(){let totalUSD=orders.reduce((a,o)=>a+(o.costUSD||o.cost/18.5||0),0);document.getElementById('statCost').innerText=fmt(totalUSD);let totalViews=orders.length?orders.length*3500:0;document.getElementById('statViews').innerText=totalViews.toLocaleString();document.getElementById('statFollowers').innerText=orders.length*42;document.getElementById('statProfile').innerText=orders.length*128;let h=document.getElementById('orderHistory');let m=document.getElementById('mineList');if(!orders.length){h.innerHTML='<p style="color:#888">No orders yet. Create your first Promote! 🚀</p>';m.innerHTML='<p>No promotions yet.</p>';return}h.innerHTML=orders.map(o=>{let usd=o.costUSD||o.cost/18.5;return `<div style="border-top:1px solid #eee;padding:12px 0"><div style="display:flex;justify-content:space-between"><b>Completed</b><span style="color:#666">More video views, ${o.date}</span></div><div style="display:flex;gap:10px;margin:10px 0"><img src="${o.img}" style="width:80px;height:80px;object-fit:cover;border-radius:8px"><div style="flex:1"><div style="display:flex;justify-content:space-between"><span>Ad cost</span><b>${fmt(usd)}</b></div><div style="display:flex;justify-content:space-between"><span>Video views</span><b>${o.views}</b></div><div style="display:flex;justify-content:space-between"><span>Likes</span><b>${o.likes}</b></div></div></div><div style="display:flex;justify-content:space-between;align-items:center"><span>${userEmail.split('@')[0]}'s video</span><button onclick="promoTab('create')" style="width:auto;background:#fe2c55">Promote again</button></div></div>`}).join('');m.innerHTML=h.innerHTML}
+function showLiveList(){document.getElementById('pageModal').style.display='flex';document.getElementById('pageTitle').innerText='🔴 LIVE Now';let html='<p>2 LIVE now 🌍</p>';videos.filter(v=>v.isLive).forEach(v=>{html+=`<div style="background:#222;padding:12px;border-radius:12px;margin:8px"><p>${v.user} - ${v.title}</p><button onclick="closePage();joinLive(${videos.indexOf(v)})">🔴 Join</button></div>`});html+=`<button onclick="closePage();showGoLive()" style="background:#fe2c55">🔴 GO LIVE</button>`;document.getElementById('pageContent').innerHTML=html}
+function showGoLive(){document.getElementById('goLiveModal').style.display='flex'}
+function closeGoLive(){document.getElementById('goLiveModal').style.display='none'}
+function startLive(){let title=document.getElementById('liveTitle').value||'My LIVE 🔥';closeGoLive();closePage();document.getElementById('liveModal').style.display='flex';document.getElementById('liveHost').innerText='🔴 LIVE: '+title;addLiveMsg('System','🎉 You are LIVE!');liveTimer=setInterval(()=>{liveViewers+=Math.floor(Math.random()*20);document.getElementById('liveViewers').innerText='👁️ '+liveViewers.toLocaleString()},4000)}
+function joinLive(i){document.getElementById('liveModal').style.display='flex';document.getElementById('liveHost').innerText='🔴 LIVE: '+videos[i].title;document.getElementById('liveImg').src=videos[i].img;addLiveMsg('System','You joined '+videos[i].user+' LIVE')}
+function endLive(){clearInterval(liveTimer);document.getElementById('liveModal').style.display='none';alert('LIVE Ended! 💰 Coins: '+liveCoins+' ≈ '+fmt(liveCoins/100))}
+function addLiveMsg(u,m){let d=document.getElementById('liveComments');d.innerHTML+=`<p style="background:rgba(0,0,0,.6);padding:6px 10px;border-radius:10px"><b>${u}:</b> ${m}</p>`}
+function sendLiveChat(){let t=document.getElementById('liveChatInput').value;if(!t)return;addLiveMsg('You',t);document.getElementById('liveChatInput').value=''}
+function sendGift(n,c){liveCoins+=c;document.getElementById('liveCoins').innerText='💰 Coins: '+liveCoins;let lc=document.getElementById('liveCoinsMoney');if(lc)lc.innerText='≈ '+fmt(liveCoins/100);addLiveMsg('You','Sent '+n+' 🎁 +'+c);alert('🎁 Sent '+n)}
+updateCurrencyUI();updatePremiumUI();
+if(localStorage.getItem('vibetok_user')){document.getElementById('ageGate').classList.add('hidden');document.getElementById('authBox').classList.add('hidden');document.getElementById('app').classList.remove('hidden');enterApp()}
+</script></body></html>
